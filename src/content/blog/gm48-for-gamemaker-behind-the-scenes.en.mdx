@@ -1,0 +1,165 @@
+---
+locale: en
+translationKey: gm48-for-gamemaker-behind-the-scenes
+title: "Rebuilding gm48.net for GameMaker for Beginners and Veterans Alike"
+description: "How we rebuilt the package that gives GameMaker game jam entries achievements, leaderboards and multiplayer on gm48.net, so a first-time developer and a seasoned one start from the same line of code."
+pubDate: 2026-11-28
+author: "Peter Chr. Jørgensen"
+tags: ["gamemaker", "gm48", "game-jams", "developer-experience", "gml"]
+---
+
+import RelatedContent from "../../components/RelatedContent.astro";
+import Figure from "../../components/Figure.astro";
+import setupCode from "../../assets/blog/gm48-for-gamemaker-behind-the-scenes/setup-code.png";
+import toastSignIn from "../../assets/blog/gm48-for-gamemaker-behind-the-scenes/toast-sign-in.png";
+import leaderboardYourPlace from "../../assets/blog/gm48-for-gamemaker-behind-the-scenes/leaderboard-your-place.png";
+import setupNotice from "../../assets/blog/gm48-for-gamemaker-behind-the-scenes/setup-notice.png";
+
+I've run GM48, a 48-hour game jam for GameMaker, since 2013. gm48.net has had leaderboards and achievements for games for a while, but getting them into a game was the hard part.
+
+The old way was two packages for GameMaker Studio 2, one for signing in and one for leaderboards. You pasted a library into a script, made a persistent object with code in its Create, Step, Async HTTP and Async Networking events, and filled in a Client ID, a Client Secret and a Game API Token. The README told you to build with the YoYo Compiler, so the secret couldn't be pulled out of your game, which meant installing Visual Studio as well. It listed Windows as the only supported platform. Achievements were a separate set of examples to read and copy.
+
+That's a lot to ask of someone with 48 hours on the clock. For GM48 we've now replaced all of it with one package, [gm48.net for GameMaker](https://github.com/tehwave/gm48-for-gamemaker), for GameMaker LTS 2026. This post is about how we decided what it should be, and the trade-offs we made along the way.
+
+## What every decision was judged against
+
+Before anything else we wrote down what the package is for, in a short goals document that every change is checked against. It opens like this.
+
+> A team in a 48-hour game jam should get GM48 features into their game almost for free. Every minute they spend on our package is a minute taken from their game.
+
+The harder part was who it's for. People who join GM48 range from someone making their very first game to seasoned GameMaker developers. We didn't want a beginner package and an advanced package. We wanted one package where both start from the same easy entry point, and the depth is there for whoever wants it, one step away and never in the way.
+
+We also picked one number to measure ourselves by. How long does it take someone new to GameMaker to get their first feature working? That means importing the package, pasting the setup code, making one call and seeing the achievement pop up. When two ideas pulled in different directions, the one that kept that path shorter won.
+
+The features are ordered by the same idea, easiest first. Achievements, then leaderboards, then multiplayer, which a team picks on purpose.
+
+## The path we ended up with
+
+A first achievement is three steps. You import the package, then open your game's dashboard on gm48.net, go to **gm48.net API**, press **Copy GML** on the setup code and paste it into a script named `gm48_game`. Then you copy your achievement's line from the same page and paste it where the player earns it.
+
+```gml
+gm48_award("First Flight");
+```
+
+A leaderboard is two lines where a run ends.
+
+```gml
+gm48_submit_score("High Score", score);
+gm48_show_leaderboard("High Score");
+```
+
+You don't place an object or change a room. The package creates its own object the first time you call it, and it draws its own screens. The [tutorial on gm48.net](https://gm48.net/resource/54/how-to-add-gm48net-to-your-gamemaker-game) takes you from an empty project to an achievement popping up in your own game.
+
+<Figure
+  src={setupCode}
+  alt="The Get started tab on gm48.net: step 1 imports the package, step 2 shows the gm48_game setup code with a Copy GML button, and step 3 offers Achievements, Leaderboards and Multiplayer, the last one marked Advanced."
+  caption="The Get started tab on a game's dashboard. The setup code already holds the game's IDs."
+/>
+
+Getting there took a lot of small decisions. The rest of this post goes through them.
+
+## No secrets in the build
+
+The old packages needed the YoYo Compiler because the build carried a client secret. We didn't want anyone to have to protect a secret during a game jam, so the new package signs players in with a device code instead. The game shows a short code and an address, and the player approves it on gm48.net from any device. Pressing Enter opens the page with the code already filled in.
+
+The build only holds the Game ID and the Client ID, and neither is a secret. That's what let us drop the YoYo Compiler, and it's why the same package works in browser builds, where nothing in the game can be kept hidden.
+
+The trade-off shows up in the browser. Desktop builds remember the player between launches. Browser builds ask again on each visit, because every hosted game shares one web address, and we didn't want a sign-in sitting in browser storage that other games on that address could read.
+
+## Players are asked to sign in only when it matters
+
+Sign-in exists to serve the other features, so the package never asks before something needs it. A player who earns an achievement while signed out still sees the pop-up, with a strip under it offering sign-in. The achievement waits and lands on their profile when they sign in. Scores work the same way, and signed-out players can still see the leaderboard.
+
+<Figure
+  src={toastSignIn}
+  alt="An achievement pop-up for First Flight in the top-right corner of a game, with a strip under it reading Sign in to GM48 to keep it, and an F1 Sign in button."
+  caption="Earned while signed out. The achievement is held until the player signs in."
+/>
+
+Only the first signed-out award in a session gets that strip, so the player isn't nagged. Held progress lasts while the game runs. If they close the game before signing in, it's gone. Keeping it across launches would mean storing progress for someone who never signed in, and that didn't fit how small we wanted the package's footprint to be.
+
+## The package draws its own screens
+
+Before this rebuild, every screen was yours to draw. The examples showed how, and a beginner had to read them and copy them. Now the package draws the achievement pop-ups, the sign-in screen and the leaderboard in GM48's style, and a beginner gets all three without writing any drawing code.
+
+We weighed a separate object you'd drop into your room and plain drawing helpers you'd call yourself. Both gave experienced developers more control, but both added a step a beginner could get wrong. Building the screens into the package won, and we kept the control in a different place.
+
+Experienced developers can set `ui.draw` to `false` in the config. The pop-ups, the board and the sign-in screen keep working, keys and clicks included, and only the drawing is left to you. The drawing functions are written to be copied into your game under new names and changed. If you'd rather not have screens at all, `ui.enabled` turns them off.
+
+Some things the package deliberately doesn't do. It never pauses your game, because it can't know how your game pauses. It reports when its screens open and close, so you can pause if you want to. It doesn't shake the camera or freeze frames either, because those belong to your game. And it doesn't restyle itself to match each game. The screens look like GM48 everywhere, and a developer who wants their own look draws them.
+
+The screens also had to look right in any game. GameMaker games use all sorts of GUI sizes, from 320×180 pixel art to 1920×1080. The screens stay sharp and correctly sized at any GUI size, and the package never changes the game's own GUI settings. We checked that by screenshotting every screen at seven sizes and aspect ratios.
+
+## Names, not IDs
+
+The old setup had you copy values one by one from different dashboard pages. Now the setup code is one block that you paste once, holding the address, the Game ID, the Client ID and which features are on.
+
+Achievements and leaderboards are called by the name you gave them on gm48.net, not by an ID. Case and extra spaces don't matter, so `"first  flight"` finds First Flight. Every achievement and leaderboard on the dashboard has its own **Copy GML** button, so nobody types a name by hand. Adding another achievement later means copying its line, and the setup code stays as it is. Experienced developers can still pass a UUID or a leaderboard's number wherever a name goes.
+
+`gm48_game` is your script, not the package's. The package never ships it, so importing a newer version can't overwrite your settings.
+
+## Safe to call every Step
+
+Beginners put things in the Step event. That's how GameMaker teaches you to check a condition, and it means a call like `gm48_award` might run every frame for as long as the condition is true. So every beginner-facing call is safe to repeat. An award or a repeated score sends once, however often the call runs, and showing a board that's already open does nothing. After the player closes a board, the call has to stop for one Step before it opens the board again, so it doesn't pop straight back up. Hosting and joining a multiplayer match work the same way.
+
+Calls made before the game's achievements and leaderboards have loaded from gm48.net wait for them, so a call in the very first frame works too.
+
+## Nothing fails silently
+
+When we reviewed an earlier version, we found that a first-time developer could paste their IDs, call award and see nothing at all, with nothing telling them why. A wrong ID printed nothing, and a feature that was turned off crashed with GameMaker's generic error.
+
+Now every mistake a developer can cause writes one plain sentence to GameMaker's Output window, starting with `[gm48]`, saying what to do. Each cause is said once, so a mistake in a Step event writes one line, not thousands. A misspelled achievement lists the real names.
+
+```text
+[gm48] gm48_award: there's no achievement called "First Fligt". This game's achievements are: First Flight, Night Owl.
+```
+
+Beginners don't always have the Output window open, so in runs started from GameMaker the same sentence also shows in a small panel in the corner of the game. It's labelled "For you, not your players", and built games never show it. Nothing crashes either: the game keeps running, and a call that can't do its job returns `false`.
+
+<Figure
+  src={setupNotice}
+  alt="A small panel in the bottom-left corner of a game, labelled For you, not your players, saying that gm48_game has no Game ID or Client ID and to copy the setup code again from gm48.net."
+  caption="The same sentence as in the Output window, shown only in runs started from GameMaker."
+/>
+
+## Leaderboards that show your place
+
+The public leaderboard on gm48.net used to sort every score high to low, whatever the board's settings were, and list every submission. Now it's a board of players. Each player has one row with their best score, ranked the way the board is set up, higher or lower is better, numbers or times. The board on gm48.net and the board in the game show the same thing.
+
+In the game, the board opens on the page with the player's own row highlighted. When they're further down, their row stays pinned at the bottom with their real place, so a player in 23rd still sees themselves.
+
+<Figure
+  src={leaderboardYourPlace}
+  alt="A leaderboard drawn by the package showing the top seven players, a gap, and the player Ada pinned at the bottom in 23rd place with a You label."
+  caption="The player's own row stays on screen even when they're far down the board."
+/>
+
+Any client-side game can be cheated, because a player can always send a score through their own sign-in. What we added are optional checks on each leaderboard's settings page, which refuse scores outside a range you set and limit how often a player can submit, and the scores page can disqualify a player.
+
+## Multiplayer is there when you choose it
+
+Multiplayer is the hardest feature and most game jam entries don't need it, so it's off in the setup code you copy. Turning it on is one line in `gm48_game`. One player hosts and shares a six-character code, the others join with it, and the game sends data between them through GM48's relay server. Either the host passes messages on to everyone, or every player sends to every other player.
+
+It asks more of a team than achievements do, so the dashboard marks it Advanced and the docs put it after achievements and leaderboards. It still works like everything else, with the same `gm48_` functions, events for everything that happens, and calls that are safe every Step.
+
+## One page on gm48.net
+
+On gm48.net, the separate achievements, leaderboards and multiplayer pages in a game's dashboard became one page called **gm48.net API**, with the Get started tab from the screenshot above. We also went through its wording and took out developer terms like "persist" and "unlock conditions".
+
+## How we checked it
+
+A team in a game jam shouldn't have to playtest our package for us, so we test it ourselves. The package has a headless GML test suite covering sign-in, held awards and scores, the screens' timing and layout, every setup mistake and the relay protocol. A live check runs two real clients against a local copy of gm48.net and the relay. They sign in with device codes, earn and score while signed out, see it land, open the board, host and join a match, and get kicked. All 13 of its checks pass. A separate tool screenshots every screen the package draws, and those screenshots are the ones in this post and in the README.
+
+## Try it in your next game jam entry
+
+Your next GM48 entry can have achievements your players earn and a leaderboard they compete on, from three lines of GML. The [tutorial on gm48.net](https://gm48.net/resource/54/how-to-add-gm48net-to-your-gamemaker-game) walks you from an empty project to both.
+
+If you want to go further, the [README on GitHub](https://github.com/tehwave/gm48-for-gamemaker) covers drawing your own screens, events and multiplayer, and the [announcement on gm48.net](https://gm48.net/post/151/achievements-leaderboards-and-multiplayer-for-your-gamemaker-game) has the short version for your teammates.
+
+<RelatedContent
+  heading="Read next"
+  links={[
+    { href: "/blog/quick-dirty-webrtc-manual-signaling/", title: "How WebRTC Lets Two Browsers Talk Without a Server" },
+    { href: "/blog/godot-cli-on-macos-zsh/", title: "Run Godot from the macOS Terminal" },
+  ]}
+/>

@@ -1,6 +1,7 @@
 export const BLOG_TRANSLATION_KEYS = [
   "adding-comments-with-giscus",
   "building-performance-first-websites",
+  "gm48-for-gamemaker-behind-the-scenes",
   "godot-cli-on-macos-zsh",
   "localizing-this-website-without-changing-its-urls",
   "quick-dirty-webrtc-manual-signaling",
