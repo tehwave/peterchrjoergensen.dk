@@ -1,8 +1,8 @@
 ---
 locale: da
 translationKey: gm48-for-gamemaker-behind-the-scenes
-title: "Sådan byggede vi gm48.net for GameMaker om til både nybegyndere og garvede udviklere"
-description: "Hvordan vi byggede pakken om, der giver GameMaker-spil fra game jams achievements, leaderboards og multiplayer på gm48.net, så en førstegangsudvikler og en erfaren udvikler starter fra den samme linje kode."
+title: "Sådan gjorde vi gm48.net for GameMaker nemt for både nybegyndere og garvede udviklere"
+description: "Vi har lavet pakken, der giver GameMaker-spil fra game jams achievements, leaderboards og multiplayer på gm48.net, helt om. Her er, hvordan nybegyndere og erfarne udviklere nu starter med den samme linje kode."
 pubDate: 2026-11-28
 author: "Peter Chr. Jørgensen"
 tags: ["gamemaker", "gm48", "game-jams", "developer-experience", "gml"]
@@ -15,42 +15,42 @@ import toastSignIn from "../../assets/blog/gm48-for-gamemaker-behind-the-scenes/
 import leaderboardYourPlace from "../../assets/blog/gm48-for-gamemaker-behind-the-scenes/leaderboard-your-place.png";
 import setupNotice from "../../assets/blog/gm48-for-gamemaker-behind-the-scenes/setup-notice.png";
 
-Jeg har kørt GM48, en 48-timers game jam for GameMaker, siden 2013. gm48.net har haft leaderboards og achievements til spil i et stykke tid, men det svære var at få dem ind i spillet.
+Jeg har kørt GM48, en 48-timers game jam for GameMaker, siden 2013. gm48.net har længe haft leaderboards og achievements, men det var svært at få dem ind i sit spil.
 
-Den gamle måde var to pakker til GameMaker Studio 2, en til login og en til leaderboards. Man indsatte et bibliotek i et script, lavede et persistent objekt med kode i Create-, Step-, Async HTTP- og Async Networking-events og udfyldte et Client ID, en Client Secret og et Game API Token. README'en sagde, at man skulle bygge med YoYo Compiler, så hemmeligheden ikke kunne trækkes ud af spillet, og det betød, at man også skulle installere Visual Studio. Windows var den eneste platform, der stod som understøttet. Achievements var et separat sæt eksempler, man skulle læse og kopiere.
+Den gamle måde var to pakker til GameMaker Studio 2, en til login og en til leaderboards. Man indsatte et bibliotek i et script, lavede et persistent objekt med kode i Create-, Step-, Async HTTP- og Async Networking-events og udfyldte et Client ID, en Client Secret og et Game API Token. README'en sagde, at man skulle bygge med YoYo Compiler, så hemmeligheden ikke kunne trækkes ud af spillet, og det betød, at man også skulle installere Visual Studio. Kun Windows stod som understøttet. Til achievements var der et sæt eksempler, man selv skulle læse og kopiere fra.
 
-Det er meget at forlange af nogen med 48 timer på uret. Til GM48 har vi nu erstattet det hele med én pakke, [gm48.net for GameMaker](https://github.com/tehwave/gm48-for-gamemaker), til GameMaker LTS 2026. Det her indlæg handler om, hvordan vi besluttede, hvad den skulle være, og de afvejninger vi lavede undervejs.
+Det er meget at forlange, når man kun har 48 timer. Nu har vi erstattet det hele med én pakke, [gm48.net for GameMaker](https://github.com/tehwave/gm48-for-gamemaker), til GameMaker LTS 2026. I det her indlæg fortæller jeg, hvordan vi fandt ud af, hvad pakken skulle kunne, og hvilke valg og fravalg vi traf undervejs.
 
-## Det, hver beslutning blev målt op imod
+## Det, alle beslutninger blev målt på
 
-Før alt andet skrev vi ned, hvad pakken er til, i et kort målsætningsdokument, som hver ændring bliver tjekket mod. Det starter sådan her.
+Det første, vi gjorde, var at skrive ned, hvad pakken skal, i et kort dokument med mål, som alle ændringer bliver holdt op imod. Det begynder sådan her.
 
 > A team in a 48-hour game jam should get GM48 features into their game almost for free. Every minute they spend on our package is a minute taken from their game.
 
-Med andre ord skal et hold i en 48-timers game jam have GM48's funktioner ind i spillet næsten gratis, for hvert minut de bruger på vores pakke, er et minut taget fra deres spil.
+Et hold i en 48-timers game jam skal altså kunne få GM48's funktioner ind i spillet næsten uden at bruge tid på det. Hvert minut, de bruger på vores pakke, er et minut, de ikke bruger på deres spil.
 
-Den sværere del var, hvem den er til. Folk, der deltager i GM48, spænder fra nogen, der laver deres allerførste spil, til garvede GameMaker-udviklere. Vi ville ikke have en pakke til begyndere og en til øvede. Vi ville have én pakke, hvor begge starter fra det samme lette sted, og dybden er der for den, der vil have den, et skridt væk og aldrig i vejen.
+Det sværere spørgsmål var, hvem den er til. Deltagerne i GM48 spænder fra folk, der laver deres allerførste spil, til garvede GameMaker-udviklere. Vi ville ikke lave én pakke til begyndere og en anden til øvede. Vi ville have én pakke, hvor alle starter samme lette sted, og hvor der er mere at hente for dem, der vil, lige ved siden af og aldrig i vejen.
 
-Vi valgte også ét tal at måle os selv på. Hvor lang tid tager det for en, der er ny i GameMaker, at få sin første funktion til at virke? Det vil sige at importere pakken, indsætte opsætningskoden, lave ét kald og se achievementet dukke op. Når to idéer trak i hver sin retning, vandt den, der holdt den vej kortest.
+Vi valgte også én ting at måle os selv på. Hvor lang tid tager det for en, der er ny i GameMaker, at få sin første funktion til at virke? Det vil sige at importere pakken, indsætte opsætningskoden, lave ét kald og se achievementet dukke op. Når to idéer trak i hver sin retning, valgte vi den, der gjorde den vej kortest.
 
-Funktionerne er ordnet efter samme idé, letteste først. Achievements, så leaderboards og så multiplayer, som et hold vælger med vilje.
+Funktionerne står i samme rækkefølge, den letteste først: achievements, så leaderboards og til sidst multiplayer, som et hold bevidst vælger til.
 
-## Den vej vi endte med
+## Sådan ser det ud nu
 
-Et første achievement er tre trin. Man importerer pakken, åbner så sit spils dashboard på gm48.net, går til **gm48.net API**, trykker **Copy GML** ved opsætningskoden og indsætter den i et script, der hedder `gm48_game`. Til sidst kopierer man sit achievements linje fra samme side og indsætter den der, hvor spilleren gør sig fortjent til det.
+Det første achievement kræver tre trin. Man importerer pakken, åbner så sit spils dashboard på gm48.net, går til **gm48.net API**, trykker **Copy GML** ved opsætningskoden og indsætter den i et script, der hedder `gm48_game`. Til sidst kopierer man sit achievements linje fra samme side og indsætter den der, hvor spilleren får det.
 
 ```gml
 gm48_award("First Flight");
 ```
 
-Et leaderboard er to linjer der, hvor en runde slutter.
+Et leaderboard kræver to linjer, der hvor en runde slutter.
 
 ```gml
 gm48_submit_score("High Score", score);
 gm48_show_leaderboard("High Score");
 ```
 
-Man placerer ikke et objekt og ændrer ikke et room. Pakken laver sit eget objekt første gang, man kalder den, og den tegner sine egne skærme. [Guiden på gm48.net](https://gm48.net/resource/54/how-to-add-gm48net-to-your-gamemaker-game) tager dig fra et tomt projekt til et achievement, der dukker op i dit eget spil.
+Du skal ikke placere noget objekt eller ændre noget room. Pakken laver sit eget objekt første gang, man kalder den, og den tegner sine egne skærme. [Guiden på gm48.net](https://gm48.net/resource/54/how-to-add-gm48net-to-your-gamemaker-game) tager dig fra et tomt projekt til et achievement, der dukker op i dit eget spil.
 
 <Figure
   src={setupCode}
@@ -58,59 +58,59 @@ Man placerer ikke et objekt og ændrer ikke et room. Pakken laver sit eget objek
   caption="Fanen Get started på et spils dashboard. Opsætningskoden indeholder allerede spillets ID'er."
 />
 
-Der lå mange små beslutninger bag. Resten af indlægget gennemgår dem.
+Der ligger mange små beslutninger bag, og dem gennemgår jeg i resten af indlægget.
 
 ## Ingen hemmeligheder i spillet
 
-De gamle pakker krævede YoYo Compiler, fordi spillet indeholdt en client secret. Vi ville ikke have, at nogen skulle beskytte en hemmelighed under en game jam, så den nye pakke logger spillere ind med en enhedskode i stedet. Spillet viser en kort kode og en adresse, og spilleren godkender den på gm48.net fra en hvilken som helst enhed. Trykker man Enter, åbner siden med koden allerede udfyldt.
+De gamle pakker krævede YoYo Compiler, fordi spillet indeholdt en client secret. Ingen skal have en hemmelighed at passe på under en game jam, så den nye pakke logger spillere ind med en enhedskode i stedet. Spillet viser en kort kode og en adresse, og spilleren godkender den på gm48.net fra en hvilken som helst enhed. Trykker man Enter, åbner siden med koden udfyldt.
 
-Spillet indeholder kun Game ID og Client ID, og ingen af dem er hemmelige. Det er det, der gjorde, at vi kunne droppe YoYo Compiler, og det er derfor, den samme pakke virker i browser-builds, hvor intet i spillet kan holdes skjult.
+Spillet indeholder kun Game ID og Client ID, og ingen af dem er hemmelige. Derfor kunne vi droppe YoYo Compiler, og derfor virker den samme pakke også i browser-builds, hvor intet i spillet kan holdes hemmeligt.
 
-Afvejningen viser sig i browseren. Desktop-builds husker spilleren mellem opstarter. Browser-builds spørger igen ved hvert besøg, fordi alle hostede spil deler én webadresse, og vi ville ikke have et login liggende i browserens lager, som andre spil på samme adresse kunne læse.
+Bagsiden ses i browseren. Desktop-builds husker spilleren fra gang til gang. Browser-builds spørger igen ved hvert besøg, fordi alle hostede spil deler én webadresse, og vi ville ikke have et login liggende i browserens lager, som andre spil på samme adresse kunne læse.
 
 ## Spillere bliver kun bedt om at logge ind, når det betyder noget
 
-Login er der for de andre funktioners skyld, så pakken spørger aldrig, før noget kræver det. En spiller, der får et achievement uden at være logget ind, ser stadig pop-up'en med en bjælke under, der tilbyder login. Achievementet venter og lander på profilen, når spilleren logger ind. Scores fungerer på samme måde, og spillere, der ikke er logget ind, kan stadig se leaderboardet.
+Login er der for de andre funktioners skyld, så pakken spørger aldrig, før noget kræver det. En spiller, der får et achievement uden at være logget ind, ser stadig pop-up'en, med en bjælke nedenunder, hvor de kan logge ind. Achievementet venter og lander på profilen, når spilleren logger ind. Scores fungerer på samme måde, og spillere, der ikke er logget ind, kan stadig se leaderboardet.
 
 <Figure
   src={toastSignIn}
   alt="En achievement-pop-up for First Flight i spillets øverste højre hjørne med en bjælke under, hvor der står Sign in to GM48 to keep it, og en F1 Sign in-knap."
-  caption="Optjent uden login. Achievementet bliver holdt, indtil spilleren logger ind."
+  caption="Optjent uden login. Achievementet venter, til spilleren logger ind."
 />
 
-Kun det første achievement uden login i en session får den bjælke, så spilleren ikke bliver plaget. Det, der bliver holdt, varer, mens spillet kører. Lukker spilleren spillet, før de logger ind, er det væk. At gemme det mellem opstarter ville betyde at gemme fremskridt for en, der aldrig loggede ind, og det passede ikke til, hvor lille et aftryk vi ville have pakken til at have.
+Kun det første achievement uden login i en session får den bjælke, så spilleren ikke bliver plaget. Det gemte holder, så længe spillet kører. Lukker spilleren spillet, før de logger ind, er det væk. At gemme det fra gang til gang ville betyde, at pakken skulle gemme fremskridt for en, der aldrig har logget ind, og det ville vi ikke.
 
 ## Pakken tegner sine egne skærme
 
-Før ombygningen var hver skærm din egen at tegne. Eksemplerne viste hvordan, og en nybegynder skulle læse og kopiere dem. Nu tegner pakken achievement-pop-ups, login-skærmen og leaderboardet i GM48's stil, og en nybegynder får alle tre uden at skrive noget tegnekode.
+Før skulle du selv tegne alle skærme. Eksemplerne viste hvordan, og en nybegynder skulle læse og kopiere dem. Nu tegner pakken achievement-pop-ups, login-skærmen og leaderboardet i GM48's stil, og en nybegynder får alle tre uden at skrive noget tegnekode.
 
-Vi overvejede et separat objekt, man skulle sætte ind i sit room, og simple tegnefunktioner, man selv kaldte. Begge gav erfarne udviklere mere kontrol, men begge tilføjede et trin, en nybegynder kunne gøre forkert. Skærmene blev bygget ind i pakken, og kontrollen fik en anden plads.
+Vi overvejede et separat objekt, man skulle sætte ind i sit room, og simple tegnefunktioner, man selv kaldte. Begge gav erfarne udviklere mere kontrol, men begge tilføjede et trin, en nybegynder kunne gøre forkert. Vi byggede skærmene ind i pakken og gav i stedet de erfarne kontrollen et andet sted.
 
-Erfarne udviklere kan sætte `ui.draw` til `false` i konfigurationen. Pop-ups, leaderboard og login-skærm virker stadig, taster og klik inklusive, og kun tegningen er overladt til dig. Tegnefunktionerne er skrevet til at blive kopieret ind i dit spil under nye navne og ændret. Vil du slet ikke have skærme, slår `ui.enabled` dem fra.
+Erfarne udviklere kan sætte `ui.draw` til `false` i konfigurationen. Pop-ups, leaderboard og login-skærm virker stadig, også taster og klik, og du står kun for at tegne dem. Tegnefunktionerne er lavet til, at du kan kopiere dem ind i dit spil under nye navne og ændre dem. Vil du slet ikke have skærme, slår `ui.enabled` dem fra.
 
-Nogle ting gør pakken bevidst ikke. Den sætter aldrig dit spil på pause, fordi den ikke kan vide, hvordan dit spil pauser. Den melder, når dens skærme åbner og lukker, så du kan pause, hvis du vil. Den ryster heller ikke kameraet eller fryser billeder, for det hører til dit spil. Og den ændrer ikke udseende efter hvert spil. Skærmene ligner GM48 overalt, og en udvikler, der vil have sit eget look, tegner dem selv.
+Nogle ting gør pakken bevidst ikke. Den sætter aldrig dit spil på pause, fordi den ikke kan vide, hvordan dit spil pauser. Den melder, når dens skærme åbner og lukker, så du kan pause, hvis du vil. Den ryster heller ikke kameraet eller fryser billedet, for det hører til dit spil. Og den tilpasser ikke sit udseende til hvert spil. Skærmene ligner GM48 overalt, og en udvikler, der vil have sit eget look, tegner dem selv.
 
-Skærmene skulle også se rigtige ud i ethvert spil. GameMaker-spil bruger alle mulige GUI-størrelser, fra 320×180 pixel art til 1920×1080. Skærmene forbliver skarpe og har den rigtige størrelse uanset GUI-størrelse, og pakken ændrer aldrig spillets egne GUI-indstillinger. Det tjekkede vi ved at tage skærmbilleder af hver skærm i syv størrelser og formater.
+Skærmene skulle også se rigtige ud i alle spil. GameMaker-spil bruger alle mulige GUI-størrelser, fra 320×180 pixel art til 1920×1080. Skærmene forbliver skarpe og har den rigtige størrelse uanset GUI-størrelse, og pakken ændrer aldrig spillets egne GUI-indstillinger. Det tjekkede vi ved at tage skærmbilleder af hver skærm i syv størrelser og formater.
 
 ## Navne, ikke ID'er
 
-Den gamle opsætning fik dig til at kopiere værdier en ad gangen fra forskellige sider på dashboardet. Nu er opsætningskoden én blok, du indsætter én gang, med adressen, Game ID, Client ID og hvilke funktioner der er slået til.
+Den gamle opsætning betød, at du kopierede værdier en ad gangen fra forskellige sider på dashboardet. Nu er opsætningskoden én blok, du indsætter én gang, med adressen, Game ID, Client ID og hvilke funktioner der er slået til.
 
-Achievements og leaderboards bliver kaldt med det navn, du gav dem på gm48.net, ikke med et ID. Store og små bogstaver og ekstra mellemrum betyder ikke noget, så `"first  flight"` finder First Flight. Hvert achievement og leaderboard på dashboardet har sin egen **Copy GML**-knap, så ingen skal skrive et navn i hånden. Tilføjer du et achievement senere, kopierer du bare dets linje, og opsætningskoden forbliver som den er. Erfarne udviklere kan stadig bruge et UUID eller et leaderboards nummer alle steder, hvor et navn kan stå.
+Du kalder achievements og leaderboards ved det navn, du gav dem på gm48.net, ikke ved et ID. Store og små bogstaver og ekstra mellemrum betyder ikke noget, så `"first  flight"` finder First Flight. Hvert achievement og leaderboard på dashboardet har sin egen **Copy GML**-knap, så ingen skal skrive et navn i hånden. Tilføjer du et achievement senere, kopierer du bare dets linje, og opsætningskoden rører du ikke. Erfarne udviklere kan stadig bruge et UUID eller et leaderboards nummer alle steder, hvor et navn kan stå.
 
-`gm48_game` er dit script, ikke pakkens. Pakken følger aldrig med det, så når du importerer en nyere version, kan den ikke overskrive dine indstillinger.
+`gm48_game` er dit script, ikke pakkens. Det følger aldrig med pakken, så når du importerer en nyere version, kan den ikke overskrive dine indstillinger.
 
-## Sikkert at kalde hver Step
+## Kan kaldes i hver Step
 
-Nybegyndere sætter ting i Step-eventet. Det er sådan, GameMaker lærer dig at tjekke en betingelse, og det betyder, at et kald som `gm48_award` kan køre hver frame, så længe betingelsen er sand. Derfor er alle kald, der er rettet mod begyndere, sikre at gentage. Et achievement eller en gentaget score sendes én gang, uanset hvor tit kaldet kører, og at vise et leaderboard, der allerede er åbent, gør ingenting. Når spilleren har lukket et leaderboard, skal kaldet stoppe i én Step, før det åbner det igen, så det ikke springer lige op igen. At hoste og joine en multiplayer-match fungerer på samme måde.
+Nybegyndere sætter ting i Step-eventet. Det er sådan, GameMaker lærer dig at tjekke en betingelse, og det betyder, at et kald som `gm48_award` kan køre hver frame, så længe betingelsen er sand. Derfor kan alle de kald, begyndere bruger, trygt gentages. Et achievement eller en gentaget score sendes én gang, uanset hvor tit kaldet kører, og at vise et leaderboard, der allerede er åbent, gør ingenting. Når spilleren har lukket et leaderboard, skal kaldet udeblive i én Step, før det åbner leaderboardet igen, så det ikke springer op igen med det samme. At hoste og joine en multiplayer-match fungerer på samme måde.
 
-Kald, der kommer, før spillets achievements og leaderboards er hentet fra gm48.net, venter på dem, så et kald i allerførste frame virker også.
+Kald, der kommer, før spillets achievements og leaderboards er hentet fra gm48.net, venter, til de er der, så et kald i allerførste frame virker også.
 
-## Intet fejler i stilhed
+## Ingen fejl uden besked
 
-Da vi gennemgik en tidligere version, fandt vi ud af, at en førstegangsudvikler kunne indsætte sine ID'er, kalde award og ikke se noget som helst, uden at noget fortalte dem hvorfor. Et forkert ID skrev ingenting, og en funktion, der var slået fra, crashede med GameMakers generiske fejl.
+Da vi gennemgik en tidligere version, fandt vi ud af, at en førstegangsudvikler kunne indsætte sine ID'er, kalde award og ikke se noget som helst uden at få at vide hvorfor. Et forkert ID skrev ingenting, og en funktion, der var slået fra, crashede med GameMakers generiske fejl.
 
-Nu skriver hver fejl, en udvikler kan lave, én klar sætning i GameMakers Output-vindue, der starter med `[gm48]` og siger, hvad man skal gøre. Hver årsag bliver sagt én gang, så en fejl i et Step-event skriver én linje, ikke tusinder. Et forkert stavet achievement viser de rigtige navne.
+Nu skriver hver fejl, en udvikler kan lave, én klar sætning i GameMakers Output-vindue, der starter med `[gm48]` og siger, hvad man skal gøre. Hver af dem bliver kun nævnt én gang, så en fejl i et Step-event skriver én linje, ikke tusinder. Staver man et achievement forkert, får man de rigtige navne.
 
 ```text
 [gm48] gm48_award: there's no achievement called "First Fligt". This game's achievements are: First Flight, Night Owl.
@@ -126,7 +126,7 @@ Nybegyndere har ikke altid Output-vinduet åbent, så når spillet køres fra Ga
 
 ## Leaderboards, der viser din placering
 
-Det offentlige leaderboard på gm48.net plejede at sortere alle scores fra høj til lav, uanset leaderboardets indstillinger, og vise hver eneste indsendelse. Nu er det et leaderboard over spillere. Hver spiller har én række med sin bedste score, rangeret sådan som leaderboardet er sat op, højere eller lavere er bedst, tal eller tider. Leaderboardet på gm48.net og leaderboardet i spillet viser det samme.
+Det offentlige leaderboard på gm48.net plejede at sortere alle scores fra høj til lav, uanset leaderboardets indstillinger, og vise hver eneste indsendelse. Nu er det et leaderboard over spillere. Hver spiller har én række med sin bedste score, rangeret efter leaderboardets indstilling: om højest eller lavest vinder, og om det er point eller tider. Leaderboardet på gm48.net og leaderboardet i spillet viser det samme.
 
 I spillet åbner leaderboardet på den side, hvor spillerens egen række er fremhævet. Ligger de længere nede, bliver deres række hængende i bunden med deres rigtige placering, så en spiller på 23.-pladsen stadig ser sig selv.
 
@@ -136,13 +136,13 @@ I spillet åbner leaderboardet på den side, hvor spillerens egen række er frem
   caption="Spillerens egen række bliver på skærmen, selv når de ligger langt nede."
 />
 
-Ethvert spil, der kører hos spilleren, kan snydes, fordi en spiller altid kan sende en score gennem sit eget login. Det, vi tilføjede, er valgfrie tjek på hvert leaderboards indstillingsside, der afviser scores uden for et interval, du sætter, og begrænser hvor tit en spiller kan indsende, og siden med scores kan diskvalificere en spiller.
+Ethvert spil, der kører på spillerens egen maskine, kan snydes, for en spiller kan altid sende en score gennem sit eget login. Derfor kan du på hvert leaderboards indstillinger slå tjek til, der afviser scores uden for et interval, du vælger, og begrænser, hvor tit en spiller kan indsende. På siden med scores kan du også diskvalificere en spiller.
 
 ## Multiplayer er der, når du vælger det
 
-Multiplayer er den sværeste funktion, og de fleste spil fra game jams har ikke brug for den, så den er slået fra i den opsætningskode, du kopierer. At slå den til er én linje i `gm48_game`. En spiller hoster og deler en kode på seks tegn, de andre joiner med den, og spillet sender data mellem dem gennem GM48's relay-server. Enten sender hosten beskeder videre til alle, eller også sender hver spiller til alle de andre.
+Multiplayer er den sværeste funktion, og de fleste spil fra game jams har ikke brug for den, så den er slået fra i den opsætningskode, du kopierer. Den slås til med én linje i `gm48_game`. En spiller hoster og deler en kode på seks tegn, de andre joiner med den, og spillet sender data mellem dem gennem GM48's relay-server. Enten sender hosten beskeder videre til alle, eller også sender hver spiller til alle de andre.
 
-Den kræver mere af et hold end achievements, så dashboardet mærker den Advanced, og dokumentationen placerer den efter achievements og leaderboards. Den fungerer stadig som alt andet, med de samme `gm48_`-funktioner, events for alt, der sker, og kald, der er sikre at lave hver Step.
+Den kræver mere af et hold end achievements, så den er mærket Advanced på dashboardet, og dokumentationen placerer den efter achievements og leaderboards. Den fungerer stadig som alt andet, med de samme `gm48_`-funktioner, events for alt, der sker, og kald, der kan laves i hver Step.
 
 ## Én side på gm48.net
 
@@ -150,13 +150,13 @@ På gm48.net blev de separate sider til achievements, leaderboards og multiplaye
 
 ## Sådan tjekkede vi det
 
-Et hold i en game jam skal ikke playteste vores pakke for os, så vi tester den selv. Pakken har en GML-testsuite, der kører uden skærm og dækker login, achievements og scores, der bliver holdt, skærmenes timing og layout, hver opsætningsfejl og relay-protokollen. Et live-tjek kører to rigtige klienter mod en lokal kopi af gm48.net og relay-serveren. De logger ind med enhedskoder, optjener og scorer uden login, ser det lande, åbner leaderboardet, hoster og joiner en match og bliver smidt ud. Alle 13 tjek består. Et separat værktøj tager skærmbilleder af hver skærm, pakken tegner, og det er de skærmbilleder, der er i dette indlæg og i README'en.
+Et hold i en game jam skal ikke playteste vores pakke for os, så vi tester den selv. Pakken har en GML-testsuite, der kører uden skærm og dækker login, achievements og scores, der venter på login, skærmenes timing og layout, hver opsætningsfejl og relay-protokollen. Et live-tjek kører to rigtige klienter mod en lokal kopi af gm48.net og relay-serveren. De logger ind med enhedskoder, optjener og scorer uden login, ser det komme igennem, åbner leaderboardet, hoster og joiner en match og bliver smidt ud. Alle 13 tjek består. Et separat værktøj tager skærmbilleder af hver skærm, pakken tegner, og det er de skærmbilleder, der er i dette indlæg og i README'en.
 
 ## Prøv det i dit næste game jam-spil
 
 Dit næste GM48-spil kan have achievements, dine spillere optjener, og et leaderboard, de konkurrerer på, med tre linjer GML. [Guiden på gm48.net](https://gm48.net/resource/54/how-to-add-gm48net-to-your-gamemaker-game) tager dig fra et tomt projekt til begge dele.
 
-Vil du videre, dækker [README'en på GitHub](https://github.com/tehwave/gm48-for-gamemaker) dine egne skærme, events og multiplayer, og [annonceringen på gm48.net](https://gm48.net/post/151/achievements-leaderboards-and-multiplayer-for-your-gamemaker-game) har den korte version til dine holdkammerater.
+Vil du videre, beskriver [README'en på GitHub](https://github.com/tehwave/gm48-for-gamemaker), hvordan du tegner dine egne skærme, bruger events og laver multiplayer, og [annonceringen på gm48.net](https://gm48.net/post/151/achievements-leaderboards-and-multiplayer-for-your-gamemaker-game) har den korte version til dine holdkammerater.
 
 <RelatedContent
   heading="Læs videre"
